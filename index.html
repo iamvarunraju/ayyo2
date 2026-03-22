@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1A0F00">
+<title>AYYO — The Pan-Indian Culinary Atlas</title>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Tiro+Devanagari+Sanskrit:ital@0;1&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+/* ═══════════════════════════════════════════════
+   SOUTH INDIAN COLOUR PALETTE
+   Inspired by: Brihadeeswarar Temple stone, 
+   Meenakshi temple gopuram, banana leaf, 
+   turmeric, terracotta, coconut
+═══════════════════════════════════════════════ */
+:root {
+  /* Primary palette */
+  --gold:        #C8930A;   /* temple brass / turmeric */
+  --gold-lt:     #E8AE2A;   /* polished brass */
+  --gold-glow:   rgba(200,147,10,0.18);
+  --terracotta:  #A0421D;   /* Chettinad brick */
+  --terra-lt:    #C4632E;
+  --stone:       #1A0F00;   /* dark temple granite */
+  --stone-2:     #231500;
+  --stone-3:     #2E1C08;
+  --stone-4:     #3A2510;
+  --stone-5:     #4A3018;
+  --cream:       #F8EDCC;   /* coconut cream / parchment */
+  --cream-dim:   rgba(248,237,204,0.55);
+  --cream-ghost: rgba(248,237,204,0.18);
+  --leaf:        #2E5A1E;   /* banana leaf green */
+  --leaf-lt:     #4A8030;
+  --kolam:       #D4891A;   /* kolam ochre */
+  --border:      rgba(200,147,10,0.14);
+  --border-h:    rgba(200,147,10,0.32);
+  --ease:        cubic-bezier(0.16,1,0.3,1);
+}
+
+*,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; font-size:16px; }
+body {
+  font-family:'Poppins', sans-serif;
+  background:var(--stone);
+  color:var(--cream);
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* ── CUSTOM CURSOR ── */
+.cur { width:10px; height:10px; background:var(--gold-lt); border-radius:50%; position:fixed; top:0; left:0; pointer-events:none; z-index:99999; transform:translate(-50%,-50%); }
+.cur-ring { width:34px; height:34px; border:1.5px solid rgba(200,147,10,0.35); border-radius:50%; position:fixed; top:0; left:0; pointer-events:none; z-index:99998; transition:transform .35s ease; transform:translate(-50%,-50%); }
+
+/* ═══════════════════════════════════════════
+   ARCHITECTURAL BACKGROUND PATTERN
+   Dravidian temple frieze pattern
+═══════════════════════════════════════════ */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3C!-- Kolam square grid --%3E%3Crect x='55' y='55' width='10' height='10' fill='none' stroke='rgba(200,147,10,0.05)' stroke-width='0.5'/%3E%3Ccircle cx='60' cy='60' r='18' fill='none' stroke='rgba(200,147,10,0.04)' stroke-width='0.5'/%3E%3Ccircle cx='60' cy='60' r='8' fill='none' stroke='rgba(200,147,10,0.04)' stroke-width='0.5'/%3E%3Cline x1='60' y1='42' x2='60' y2='78' stroke='rgba(200,147,10,0.03)' stroke-width='0.5'/%3E%3Cline x1='42' y1='60' x2='78' y2='60' stroke='rgba(200,147,10,0.03)' stroke-width='0.5'/%3E%3Cline x1='47' y1='47' x2='73' y2='73' stroke='rgba(200,147,10,0.025)' stroke-width='0.5'/%3E%3Cline x1='73' y1='47' x2='47' y2='73' stroke='rgba(200,147,10,0.025)' stroke-width='0.5'/%3E%3Ccircle cx='0' cy='0' r='2' fill='rgba(200,147,10,0.06)'/%3E%3Ccircle cx='120' cy='0' r='2' fill='rgba(200,147,10,0.06)'/%3E%3Ccircle cx='0' cy='120' r='2' fill='rgba(200,147,10,0.06)'/%3E%3Ccircle cx='120' cy='120' r='2' fill='rgba(200,147,10,0.06)'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:0;
+}
+
+/* ═══════════════════════════════════════════
+   GOPURAM ARCH SVGS (reusable decorative)
+═══════════════════════════════════════════ */
+
+/* ── NAV ── */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:500;
+  padding:0 3rem;
+  height:72px;
+  display:flex; align-items:center; justify-content:space-between;
+  background:rgba(26,15,0,0.97);
+  backdrop-filter:blur(16px);
+}
+/* Temple torana border at bottom of nav */
+nav::after {
+  content:'';
+  position:absolute; bottom:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg, transparent 0%, var(--gold) 20%, var(--gold-lt) 50%, var(--gold) 80%, transparent 100%);
+  opacity:0.35;
+}
+/* Decorative pillar marks at nav edges */
+nav::before {
+  content:'';
+  position:absolute; bottom:-8px; left:3rem; right:3rem; height:8px;
+  background:
+    radial-gradient(ellipse 6px 8px at 0% 0%, rgba(200,147,10,0.2), transparent),
+    radial-gradient(ellipse 6px 8px at 100% 0%, rgba(200,147,10,0.2), transparent);
+}
+
+.nav-brand {
+  display:flex; align-items:center; gap:14px;
+  text-decoration:none;
+}
+/* Diya flame icon */
+.nav-diya {
+  width:34px; height:34px;
+  background:radial-gradient(circle at 50% 65%, #FF6B1A 0%, #C8930A 55%, transparent 80%);
+  border-radius:50% 50% 45% 45%;
+  position:relative;
+  box-shadow:0 0 18px rgba(255,107,26,0.5);
+  animation:diyaPulse 2.5s ease-in-out infinite;
+}
+.nav-diya::after {
+  content:''; position:absolute; top:-9px; left:50%; transform:translateX(-50%);
+  width:3px; height:11px;
+  background:linear-gradient(to top, #FF6B1A 0%, #FFE566 60%, transparent 100%);
+  border-radius:50%;
+  animation:flameFlicker 1.4s ease-in-out infinite;
+}
+@keyframes diyaPulse { 0%,100%{box-shadow:0 0 18px rgba(255,107,26,0.5)} 50%{box-shadow:0 0 28px rgba(255,107,26,0.75)} }
+@keyframes flameFlicker { 0%,100%{transform:translateX(-50%) scaleY(1) scaleX(1)} 50%{transform:translateX(-50%) scaleY(1.35) scaleX(0.75)} }
+
+.brand-text { display:flex; flex-direction:column; }
+.brand-name { font-family:'Yatra One', cursive; font-size:1.85rem; color:var(--gold-lt); letter-spacing:0.06em; line-height:1; }
+.brand-sub { font-family:'Tiro Devanagari Sanskrit', serif; font-size:0.62rem; color:rgba(248,237,204,0.28); letter-spacing:0.1em; }
+
+.nav-links { display:flex; align-items:center; gap:2.5rem; }
+.nav-links a { font-size:0.82rem; font-weight:500; color:var(--cream-dim); text-decoration:none; letter-spacing:0.07em; text-transform:uppercase; transition:color .3s; cursor:none; }
+.nav-links a:hover { color:var(--gold-lt); }
+.nav-cta {
+  background:transparent;
+  border:1px solid var(--gold);
+  color:var(--gold)!important;
+  padding:0.6rem 1.6rem;
+  position:relative; overflow:hidden;
+  clip-path:polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  font-weight:600!important;
+  transition:all .3s!important;
+}
+.nav-cta::before { content:''; position:absolute; inset:0; background:var(--gold); transform:scaleX(0); transform-origin:left; transition:transform .3s var(--ease); }
+.nav-cta:hover::before { transform:scaleX(1); }
+.nav-cta span { position:relative; z-index:1; color:var(--stone); }
+.nav-cta:hover { color:var(--stone)!important; }
+
+/* Hamburger */
+.hamburger { display:none; flex-direction:column; gap:5px; background:none; border:none; padding:6px; cursor:pointer; }
+.hamburger span { display:block; width:22px; height:2px; background:var(--gold-lt); border-radius:2px; transition:all .35s var(--ease); transform-origin:center; }
+.hamburger.open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity:0; }
+.hamburger.open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
+
+/* Mobile nav */
+.mob-nav {
+  position:fixed; inset:0; z-index:900;
+  background:rgba(26,15,0,0.98); backdrop-filter:blur(20px);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2.5rem;
+  opacity:0; pointer-events:none; transition:opacity .4s ease;
+}
+.mob-nav.open { opacity:1; pointer-events:all; }
+.mob-nav a { font-family:'Yatra One',cursive; font-size:2.6rem; color:rgba(248,237,204,0.35); text-decoration:none; transition:color .3s; }
+.mob-nav a:hover { color:var(--gold-lt); }
+.mob-nav .mob-enter { background:var(--gold); color:var(--stone)!important; padding:0.9rem 2.8rem; font-size:1.3rem!important; font-family:'Poppins',sans-serif!important; font-weight:700; clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px); }
+
+/* ═══════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════ */
+.hero {
+  min-height:100svh; position:relative;
+  display:flex; align-items:center;
+  padding:0 3rem; overflow:hidden;
+}
+.hero-bg {
+  position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 65% 55% at 68% 50%, rgba(160,66,29,0.1) 0%, transparent 60%),
+    radial-gradient(ellipse 45% 45% at 90% 30%, rgba(200,147,10,0.08) 0%, transparent 55%),
+    var(--stone);
+}
+
+/* ── ARCHITECTURAL: GOPURAM RIGHT SIDE ── */
+.hero-arch {
+  position:absolute; right:0; top:0; bottom:0;
+  width:50vw; max-width:680px;
+  pointer-events:none; overflow:hidden;
+}
+.hero-arch svg { width:100%; height:100%; }
+
+/* Floating kolam rings */
+.kolam-float {
+  position:absolute; border-radius:50%;
+  border:1px solid rgba(200,147,10,0.07);
+  animation:slowSpin linear infinite;
+}
+.kf1 { width:520px; height:520px; right:-80px; top:50%; transform:translateY(-50%); animation-duration:100s; }
+.kf2 { width:380px; height:380px; right:-20px; top:50%; transform:translateY(-50%); border-style:dashed; border-color:rgba(160,66,29,0.06); animation-duration:70s; animation-direction:reverse; }
+.kf3 { width:240px; height:240px; right:50px; top:50%; transform:translateY(-50%); animation-duration:50s; animation-duration:50s; border-color:rgba(200,147,10,0.09); }
+@keyframes slowSpin { to { transform:translateY(-50%) rotate(360deg); } }
+
+/* Lotus center decoration */
+.hero-lotus {
+  position:absolute; right:calc(25vw - 130px); top:50%; transform:translateY(-50%);
+  width:260px; height:260px; pointer-events:none;
+}
+
+.hero-content { position:relative; z-index:2; max-width:620px; }
+
+.hero-tag {
+  display:inline-flex; align-items:center; gap:10px;
+  margin-bottom:2rem;
+  font-size:0.7rem; text-transform:uppercase; letter-spacing:0.18em;
+  color:var(--gold); font-weight:600;
+  animation:fadeUp .7s ease both;
+}
+.hero-tag::before,.hero-tag::after { content:''; width:2.5rem; height:1px; background:linear-gradient(90deg,rgba(200,147,10,0.5),transparent); }
+.hero-tag::after { background:linear-gradient(270deg,rgba(200,147,10,0.5),transparent); }
+
+.hero-title {
+  font-family:'Yatra One', cursive;
+  font-size:clamp(4rem,8vw,8rem);
+  line-height:0.9; letter-spacing:0.02em;
+  margin-bottom:1.8rem;
+  animation:fadeUp .7s 0.1s ease both;
+}
+.hero-title .ht1 { color:var(--cream); display:block; }
+.hero-title .ht2 { color:var(--gold-lt); display:block; font-size:1.1em; }
+.hero-title .ht3 { color:var(--terracotta); display:block; font-size:0.65em; font-family:'Crimson Pro',serif; font-style:italic; font-weight:300; letter-spacing:0.1em; }
+
+.hero-body {
+  font-family:'Crimson Pro', serif;
+  font-size:1.2rem; font-weight:300; line-height:1.75;
+  color:var(--cream-dim); max-width:480px; margin-bottom:3rem;
+  animation:fadeUp .7s 0.2s ease both;
+}
+.hero-actions { display:flex; align-items:center; gap:1.5rem; flex-wrap:wrap; animation:fadeUp .7s 0.3s ease both; }
+
+/* ── ARCHITECTURAL BUTTON STYLE ── */
+.btn-primary {
+  display:inline-flex; align-items:center; gap:10px;
+  background:var(--gold); color:var(--stone); font-weight:700;
+  padding:1.1rem 2.6rem; font-size:0.95rem; letter-spacing:0.07em; text-transform:uppercase;
+  text-decoration:none; border:none; cursor:none;
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+  transition:all .3s; position:relative; overflow:hidden;
+}
+.btn-primary::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,0.15),transparent); pointer-events:none; }
+.btn-primary:hover { background:var(--kolam); transform:translateY(-2px); box-shadow:0 12px 36px rgba(200,147,10,0.35); }
+
+.btn-text {
+  display:inline-flex; align-items:center; gap:8px;
+  font-size:0.88rem; font-weight:500; color:var(--cream-ghost);
+  background:none; border:none; cursor:none;
+  border-bottom:1px solid rgba(248,237,204,0.15); padding-bottom:2px;
+  transition:all .3s;
+}
+.btn-text:hover { color:var(--cream); border-color:rgba(248,237,204,0.4); }
+
+/* Stats */
+.hero-stats {
+  position:absolute; bottom:3.5rem; left:3rem;
+  display:flex; gap:3rem; z-index:2;
+  animation:fadeUp .7s 0.5s ease both;
+}
+.hstat-n { font-family:'Yatra One',cursive; font-size:2.6rem; color:var(--gold-lt); line-height:1; }
+.hstat-l { font-size:0.65rem; text-transform:uppercase; letter-spacing:0.14em; color:rgba(248,237,204,0.3); margin-top:4px; }
+.hstat-sep { width:1px; background:linear-gradient(to bottom,transparent,var(--gold),transparent); opacity:0.25; }
+
+/* Scroll hint */
+.scroll-hint { position:absolute; bottom:3.5rem; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:0.5rem; color:rgba(248,237,204,0.18); font-size:0.62rem; letter-spacing:0.15em; text-transform:uppercase; z-index:2; animation:fadeUp 1s 1s ease both; }
+.scroll-line { width:1px; height:48px; background:linear-gradient(to bottom,rgba(200,147,10,0.5),transparent); animation:scrollPulse 2s ease infinite; }
+@keyframes scrollPulse { 0%,100%{opacity:0.4;transform:scaleY(1)} 50%{opacity:1;transform:scaleY(1.2)} }
+
+/* ═══════════════════════════════════════════
+   ARCHITECTURAL FRIEZE STRIP
+   (South Indian temple wall carvings row)
+═══════════════════════════════════════════ */
+.frieze-strip {
+  position:relative; z-index:3;
+  background:var(--gold); overflow:hidden;
+  padding:0;
+}
+/* Temple frieze arch pattern across top */
+.frieze-strip::before {
+  content:'';
+  position:absolute; top:0; left:0; right:0; height:6px;
+  background:linear-gradient(90deg,
+    var(--stone) 0%, var(--stone) 8px,
+    var(--gold) 8px, var(--gold) 10px,
+    var(--stone) 10px, var(--stone) 18px,
+    var(--gold) 18px
+  );
+  background-size:18px 6px;
+}
+.frieze-inner {
+  padding:0.9rem 0; overflow:hidden;
+}
+.frieze-track { display:flex; white-space:nowrap; animation:friezeScroll 32s linear infinite; }
+.frieze-item {
+  display:inline-flex; align-items:center; gap:0.8rem;
+  font-family:'Yatra One',cursive;
+  font-size:0.95rem; color:var(--stone);
+  padding:0 2.5rem;
+}
+.frieze-dot { width:5px; height:5px; background:rgba(26,15,0,0.35); border-radius:50%; }
+@keyframes friezeScroll { to { transform:translateX(-50%); } }
+
+/* ═══════════════════════════════════════════
+   TEMPLE PILLAR SECTION DIVIDER
+═══════════════════════════════════════════ */
+.pillar-divider {
+  display:flex; align-items:center; gap:0; padding:0 3rem;
+  height:40px; position:relative; z-index:2;
+}
+.pillar-divider::before {
+  content:'';
+  position:absolute; inset:0;
+  background:linear-gradient(90deg,
+    transparent 0%,
+    rgba(200,147,10,0.06) 10%,
+    rgba(200,147,10,0.06) 90%,
+    transparent 100%
+  );
+}
+.pd-line { flex:1; height:1px; background:linear-gradient(90deg,transparent,rgba(200,147,10,0.3),transparent); }
+.pd-diamond {
+  width:8px; height:8px;
+  background:var(--gold); transform:rotate(45deg);
+  margin:0 12px; flex-shrink:0;
+  box-shadow:0 0 8px rgba(200,147,10,0.4);
+}
+.pd-center { display:flex; align-items:center; gap:12px; }
+
+/* ═══════════════════════════════════════════
+   FEATURES SECTION — Temple Pillar Grid
+═══════════════════════════════════════════ */
+.section { position:relative; z-index:2; padding:8rem 3rem; }
+
+.section-label { display:flex; align-items:center; gap:1.2rem; margin-bottom:1.2rem; }
+.section-label::before { content:''; width:2.5rem; height:1px; background:linear-gradient(90deg,var(--gold),transparent); opacity:0.5; }
+.section-label span { font-size:0.68rem; text-transform:uppercase; letter-spacing:0.18em; color:var(--gold); font-weight:600; }
+
+.section-title {
+  font-family:'Yatra One', cursive;
+  font-size:clamp(2.2rem,5vw,4rem);
+  line-height:1.05; letter-spacing:0.02em;
+  margin-bottom:5rem; max-width:540px;
+}
+.section-title em { color:var(--gold-lt); font-style:italic; font-family:'Crimson Pro',serif; }
+
+/* PILLAR GRID — each card mimics a temple pillar column */
+.pillar-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:0;
+  border:1px solid var(--border);
+  position:relative;
+}
+/* Horizontal frieze line across top of grid */
+.pillar-grid::before {
+  content:'';
+  position:absolute; top:-1px; left:0; right:0; height:3px;
+  background:linear-gradient(90deg,transparent,var(--gold),var(--gold-lt),var(--gold),transparent);
+  opacity:0.5;
+}
+.pillar-card {
+  background:var(--stone-2);
+  border-right:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  padding:3rem 2.5rem;
+  position:relative; overflow:hidden;
+  opacity:0; transform:translateY(24px);
+  transition:opacity .6s ease, transform .6s ease, background .4s;
+}
+.pillar-card:hover { background:var(--stone-3); }
+.pillar-card.revealed { opacity:1; transform:translateY(0); }
+/* Pillar capital (top decoration) per card */
+.pillar-card::before {
+  content:'';
+  position:absolute; top:0; left:0; right:0; height:3px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  opacity:0; transition:opacity .4s;
+}
+.pillar-card:hover::before { opacity:1; }
+/* Pillar base line */
+.pillar-card::after {
+  content:'';
+  position:absolute; bottom:0; left:1.5rem; right:1.5rem; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(200,147,10,0.2),transparent);
+}
+
+.pc-icon {
+  width:52px; height:52px;
+  background:rgba(200,147,10,0.08);
+  border:1px solid rgba(200,147,10,0.15);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.3rem; color:var(--gold);
+  margin-bottom:2rem;
+  clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);
+  position:relative;
+}
+/* Lotus petal corners */
+.pc-icon::before,.pc-icon::after {
+  content:''; position:absolute;
+  width:6px; height:6px;
+  background:rgba(200,147,10,0.3);
+  border-radius:50%;
+}
+.pc-icon::before { top:-3px; left:50%; transform:translateX(-50%); }
+.pc-icon::after { bottom:-3px; left:50%; transform:translateX(-50%); }
+
+.pc-title { font-family:'Yatra One',cursive; font-size:1.4rem; margin-bottom:0.8rem; letter-spacing:0.02em; }
+.pc-desc { font-family:'Crimson Pro',serif; font-size:1rem; font-weight:300; color:var(--cream-dim); line-height:1.7; }
+.pc-tag { display:inline-flex; align-items:center; gap:5px; margin-top:1.8rem; font-size:0.65rem; text-transform:uppercase; letter-spacing:0.14em; color:var(--gold); font-weight:600; border-bottom:1px solid rgba(200,147,10,0.3); padding-bottom:2px; }
+
+/* ═══════════════════════════════════════════
+   SOUTH INDIA SPOTLIGHT
+═══════════════════════════════════════════ */
+.south-section {
+  position:relative; z-index:2; padding:8rem 3rem;
+  overflow:hidden;
+}
+/* Chettinad wall texture */
+.south-section::before {
+  content:'';
+  position:absolute; inset:0;
+  background:
+    linear-gradient(135deg,rgba(160,66,29,0.07) 0%,rgba(26,15,0,0.3) 100%),
+    repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(200,147,10,0.025) 39px,rgba(200,147,10,0.025) 40px),
+    repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(200,147,10,0.025) 39px,rgba(200,147,10,0.025) 40px);
+  pointer-events:none;
+}
+/* Gopuram silhouette — right side */
+.south-section::after {
+  content:'';
+  position:absolute; right:0; bottom:0; top:0;
+  width:30%;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 600' preserveAspectRatio='xMaxYMax meet'%3E%3C!-- Gopuram tiered outline --%3E%3Cpath d='M100 20 L120 80 L130 80 L130 110 L145 110 L145 140 L158 140 L158 170 L170 170 L170 200 L182 200 L182 240 L192 240 L192 280 L198 280 L198 600 L2 600 L2 280 L8 280 L8 240 L18 240 L18 200 L30 200 L30 170 L42 170 L42 140 L55 140 L55 110 L70 110 L70 80 L80 80 Z' fill='rgba(200,147,10,0.025)' stroke='rgba(200,147,10,0.05)' stroke-width='0.5'/%3E%3C!-- Niches/carvings on gopuram --%3E%3Crect x='40' y='320' width='16' height='24' rx='8' fill='rgba(200,147,10,0.03)' stroke='rgba(200,147,10,0.04)' stroke-width='0.5'/%3E%3Crect x='90' y='320' width='16' height='24' rx='8' fill='rgba(200,147,10,0.03)' stroke='rgba(200,147,10,0.04)' stroke-width='0.5'/%3E%3Crect x='140' y='320' width='16' height='24' rx='8' fill='rgba(200,147,10,0.03)' stroke='rgba(200,147,10,0.04)' stroke-width='0.5'/%3E%3Crect x='40' y='380' width='16' height='24' rx='8' fill='rgba(200,147,10,0.03)' stroke='rgba(200,147,10,0.04)' stroke-width='0.5'/%3E%3Crect x='90' y='380' width='16' height='24' rx='8' fill='rgba(200,147,10,0.03)' stroke='rgba(200,147,10,0.04)' stroke-width='0.5'/%3E%3Crect x='140' y='380' width='16' height='24' rx='8' fill='rgba(200,147,10,0.03)' stroke='rgba(200,147,10,0.04)' stroke-width='0.5'/%3E%3C/svg%3E") no-repeat bottom right;
+  background-size:contain;
+  pointer-events:none;
+}
+
+.south-grid { display:grid; grid-template-columns:1fr 1fr; gap:6rem; align-items:center; position:relative; z-index:1; }
+.south-title { font-family:'Yatra One',cursive; font-size:clamp(2.5rem,4.5vw,3.8rem); line-height:1.05; margin-bottom:1.4rem; }
+.south-title em { color:var(--terracotta); font-style:italic; font-family:'Crimson Pro',serif; }
+.south-body { font-family:'Crimson Pro',serif; font-size:1.1rem; font-weight:300; color:var(--cream-dim); line-height:1.8; margin-bottom:2.5rem; }
+.state-tags { display:flex; flex-wrap:wrap; gap:8px; }
+.stag {
+  padding:0.42rem 1.1rem;
+  border:1px solid rgba(200,147,10,0.18);
+  font-size:0.77rem; font-weight:500;
+  color:rgba(248,237,204,0.45); letter-spacing:0.04em;
+  clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);
+  transition:all .3s;
+  background:rgba(200,147,10,0.03);
+}
+.stag.hi { border-color:var(--gold); color:var(--gold); background:rgba(200,147,10,0.08); }
+.stag:hover { border-color:var(--gold); color:var(--gold); }
+
+/* Dish showcase grid */
+.dish-grid { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:rgba(200,147,10,0.08); border:1px solid var(--border); }
+.dcard {
+  background:var(--stone-2); padding:2rem;
+  opacity:0; transform:translateY(20px);
+  transition:opacity .6s ease, transform .6s ease, background .4s;
+}
+.dcard.revealed { opacity:1; transform:translateY(0); }
+.dcard:hover { background:var(--stone-3); }
+.dcard.wide { grid-column:span 2; border-bottom:1px solid var(--border); }
+.dc-emoji { font-size:2rem; margin-bottom:0.7rem; display:block; }
+.dc-name { font-family:'Yatra One',cursive; font-size:1.1rem; margin-bottom:0.3rem; }
+.dc-region { font-size:0.67rem; text-transform:uppercase; letter-spacing:0.12em; color:var(--gold); font-weight:600; margin-bottom:0.6rem; }
+.dc-desc { font-family:'Crimson Pro',serif; font-size:0.88rem; font-weight:300; color:rgba(248,237,204,0.35); line-height:1.6; }
+
+/* ═══════════════════════════════════════════
+   CTA SECTION
+═══════════════════════════════════════════ */
+.cta-section {
+  position:relative; z-index:2;
+  padding:11rem 3rem; text-align:center;
+  overflow:hidden;
+}
+.cta-section::before {
+  content:'';
+  position:absolute; inset:0;
+  background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(200,147,10,0.06),transparent);
+}
+/* Architectural: Lotus medallion bottom */
+.cta-section::after {
+  content:'';
+  position:absolute; bottom:3rem; left:50%; transform:translateX(-50%);
+  width:120px; height:120px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='55' fill='none' stroke='rgba(200,147,10,0.06)' stroke-width='0.5'/%3E%3Ccircle cx='60' cy='60' r='38' fill='none' stroke='rgba(200,147,10,0.05)' stroke-width='0.5'/%3E%3Ccircle cx='60' cy='60' r='22' fill='none' stroke='rgba(200,147,10,0.06)' stroke-width='0.5'/%3E%3Cellipse cx='60' cy='28' rx='8' ry='18' fill='rgba(200,147,10,0.04)'/%3E%3Cellipse cx='60' cy='28' rx='8' ry='18' fill='rgba(200,147,10,0.04)' transform='rotate(45 60 60)'/%3E%3Cellipse cx='60' cy='28' rx='8' ry='18' fill='rgba(200,147,10,0.04)' transform='rotate(90 60 60)'/%3E%3Cellipse cx='60' cy='28' rx='8' ry='18' fill='rgba(200,147,10,0.04)' transform='rotate(135 60 60)'/%3E%3Cellipse cx='60' cy='28' rx='8' ry='18' fill='rgba(200,147,10,0.04)' transform='rotate(180 60 60)'/%3E%3Cellipse cx='60' cy='28' rx='8' ry='18' fill='rgba(200,147,10,0.04)' transform='rotate(225 60 60)'/%3E%3Cellipse cx='60' cy='28' rx='8' ry='18' fill='rgba(200,147,10,0.04)' transform='rotate(270 60 60)'/%3E%3Cellipse cx='60' cy='28' rx='8' ry='18' fill='rgba(200,147,10,0.04)' transform='rotate(315 60 60)'/%3E%3C/svg%3E") no-repeat center;
+  background-size:contain; opacity:1;
+  animation:slowSpin 40s linear infinite;
+}
+
+.cta-eyebrow { display:flex; align-items:center; justify-content:center; gap:1rem; margin-bottom:1.5rem; font-size:0.68rem; text-transform:uppercase; letter-spacing:0.18em; color:var(--gold); font-weight:600; }
+.cta-eyebrow::before,.cta-eyebrow::after { content:''; width:2rem; height:1px; background:currentColor; opacity:0.4; }
+.cta-title { font-family:'Yatra One',cursive; font-size:clamp(3rem,7vw,6.5rem); line-height:0.93; letter-spacing:0.02em; margin-bottom:2rem; }
+.cta-title .cl1 { color:var(--cream); }
+.cta-title .cl2 { color:var(--gold-lt); display:block; }
+.cta-body { font-family:'Crimson Pro',serif; font-size:1.15rem; font-weight:300; color:var(--cream-dim); max-width:380px; margin:0 auto 4rem; line-height:1.7; }
+
+/* ═══════════════════════════════════════════
+   FOOTER — Temple plinth style
+═══════════════════════════════════════════ */
+footer {
+  position:relative; z-index:2;
+  padding:2.5rem 3rem;
+  display:flex; align-items:center; justify-content:space-between;
+  background:var(--stone-2);
+}
+/* Temple plinth top border */
+footer::before {
+  content:'';
+  position:absolute; top:0; left:0; right:0; height:3px;
+  background:linear-gradient(90deg,transparent,var(--gold),var(--gold-lt),var(--gold),transparent);
+  opacity:0.4;
+}
+.footer-brand { font-family:'Yatra One',cursive; font-size:1.5rem; color:var(--gold-lt); }
+.footer-copy { font-size:0.73rem; color:rgba(248,237,204,0.2); }
+.footer-telugu { font-family:'Tiro Devanagari Sanskrit',serif; font-size:1.2rem; color:rgba(200,147,10,0.22); }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  nav{padding:0 1.5rem;height:64px}
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  .hero{padding:5rem 1.5rem 0}
+  .hero-arch{display:none}
+  .hero-stats{left:1.5rem;right:1.5rem;bottom:2rem;gap:2rem;flex-wrap:wrap}
+  .hstat-sep{display:none}
+  .section{padding:5rem 1.5rem}
+  .south-section{padding:5rem 1.5rem}
+  .south-grid{grid-template-columns:1fr;gap:3rem}
+  .pillar-grid{grid-template-columns:1fr}
+  .dish-grid{grid-template-columns:1fr}
+  .dcard.wide{grid-column:span 1}
+  .cta-section{padding:7rem 1.5rem}
+  footer{padding:2rem 1.5rem;flex-direction:column;gap:1rem;text-align:center}
+  .pillar-divider{padding:0 1.5rem}
+  .scroll-hint{display:none}
+}
+@media(max-width:480px){
+  nav{padding:0 1rem;height:58px}
+  .brand-name{font-size:1.55rem}
+  .brand-sub{display:none}
+  .hero{padding:4.5rem 1.2rem 0}
+  .hero-title{font-size:clamp(2.8rem,14vw,4rem)}
+  .hero-body{font-size:1rem}
+  .hero-actions{flex-direction:column;align-items:flex-start;gap:1rem}
+  .btn-primary{padding:1rem 2rem;font-size:0.88rem}
+  .hero-stats{gap:1.5rem;bottom:1.5rem}
+  .hstat-n{font-size:2.1rem}
+  .section{padding:4rem 1.2rem}
+  .south-section{padding:4rem 1.2rem}
+  .section-title{font-size:clamp(2rem,10vw,3rem)}
+  .cta-section{padding:5rem 1.2rem}
+  .cta-title{font-size:clamp(2.4rem,12vw,3.8rem)}
+  footer{padding:1.5rem 1.2rem}
+  .cur,.cur-ring{display:none}
+  body{cursor:auto}
+  a,button{cursor:pointer}
+}
+</style>
+</head>
+<body>
+<div class="cur" id="cur"></div>
+<div class="cur-ring" id="curR"></div>
+
+<!-- MOBILE NAV -->
+<div class="mob-nav" id="mobNav">
+  <a href="#features" onclick="closeMob()">Features</a>
+  <a href="#south" onclick="closeMob()">South India</a>
+  <a href="ayoo.html" class="mob-enter" onclick="closeMob()">Enter the Atlas</a>
+  <span style="font-family:'Tiro Devanagari Sanskrit',serif;font-size:.85rem;color:rgba(200,147,10,0.22);margin-top:1rem;">అయ్యో!</span>
+</div>
+
+<nav>
+  <a href="index.html" class="nav-brand">
+    <div class="nav-diya"></div>
+    <div class="brand-text">
+      <div class="brand-name">AYYO</div>
+      <div class="brand-sub">Culinary Atlas of India</div>
+    </div>
+  </a>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#south">South India</a>
+    <a href="ayoo.html" class="nav-cta"><span>Enter the Atlas →</span></a>
+  </div>
+  <button class="hamburger" id="ham" onclick="toggleMob()"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+
+  <!-- Gopuram arch SVG -->
+  <div class="hero-arch">
+    <div class="kolam-float kf1"></div>
+    <div class="kolam-float kf2"></div>
+    <div class="kolam-float kf3"></div>
+    <!-- Lotus centre -->
+    <svg class="hero-lotus" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="130" cy="130" r="125" stroke="rgba(200,147,10,0.08)" stroke-width="0.5"/>
+      <circle cx="130" cy="130" r="95" stroke="rgba(200,147,10,0.07)" stroke-width="0.5"/>
+      <circle cx="130" cy="130" r="65" stroke="rgba(200,147,10,0.08)" stroke-width="0.5"/>
+      <circle cx="130" cy="130" r="35" stroke="rgba(200,147,10,0.1)" stroke-width="0.5"/>
+      <circle cx="130" cy="130" r="12" fill="rgba(200,147,10,0.1)" stroke="rgba(200,147,10,0.2)" stroke-width="0.5"/>
+      <!-- 8 lotus petals -->
+      <ellipse cx="130" cy="75" rx="10" ry="28" fill="rgba(200,147,10,0.07)" stroke="rgba(200,147,10,0.12)" stroke-width="0.5"/>
+      <ellipse cx="130" cy="75" rx="10" ry="28" fill="rgba(200,147,10,0.07)" stroke="rgba(200,147,10,0.12)" stroke-width="0.5" transform="rotate(45 130 130)"/>
+      <ellipse cx="130" cy="75" rx="10" ry="28" fill="rgba(200,147,10,0.07)" stroke="rgba(200,147,10,0.12)" stroke-width="0.5" transform="rotate(90 130 130)"/>
+      <ellipse cx="130" cy="75" rx="10" ry="28" fill="rgba(200,147,10,0.07)" stroke="rgba(200,147,10,0.12)" stroke-width="0.5" transform="rotate(135 130 130)"/>
+      <ellipse cx="130" cy="75" rx="10" ry="28" fill="rgba(200,147,10,0.07)" stroke="rgba(200,147,10,0.12)" stroke-width="0.5" transform="rotate(180 130 130)"/>
+      <ellipse cx="130" cy="75" rx="10" ry="28" fill="rgba(200,147,10,0.07)" stroke="rgba(200,147,10,0.12)" stroke-width="0.5" transform="rotate(225 130 130)"/>
+      <ellipse cx="130" cy="75" rx="10" ry="28" fill="rgba(200,147,10,0.07)" stroke="rgba(200,147,10,0.12)" stroke-width="0.5" transform="rotate(270 130 130)"/>
+      <ellipse cx="130" cy="75" rx="10" ry="28" fill="rgba(200,147,10,0.07)" stroke="rgba(200,147,10,0.12)" stroke-width="0.5" transform="rotate(315 130 130)"/>
+    </svg>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-tag">The Pan-Indian Culinary Atlas</div>
+    <h1 class="hero-title">
+      <span class="ht1">Eighteen</span>
+      <span class="ht2">States.</span>
+      <span class="ht3">One Thousand Years of Flavour.</span>
+    </h1>
+    <p class="hero-body">From the temple kitchens of Tamil Nadu to Hyderabad's royal courts — map the soul of Indian cuisine, one legendary dish at a time.</p>
+    <div class="hero-actions">
+      <a href="ayoo.html" class="btn-primary"><i class="fa-solid fa-fire"></i> Begin Your Yatra</a>
+      <button class="btn-text" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-circle-dot"></i> Explore Features</button>
+    </div>
+  </div>
+
+  <div class="scroll-hint"><div class="scroll-line"></div>scroll</div>
+
+  <div class="hero-stats">
+    <div><div class="hstat-n">18</div><div class="hstat-l">States Mapped</div></div>
+    <div class="hstat-sep" style="height:3rem;margin:0 2.5rem;align-self:center"></div>
+    <div><div class="hstat-n">60+</div><div class="hstat-l">Iconic Dishes</div></div>
+    <div class="hstat-sep" style="height:3rem;margin:0 2.5rem;align-self:center"></div>
+    <div><div class="hstat-n">∞</div><div class="hstat-l">Flavour Journeys</div></div>
+  </div>
+</section>
+
+<!-- FRIEZE STRIP -->
+<div class="frieze-strip">
+  <div class="frieze-inner">
+    <div class="frieze-track">
+      <span class="frieze-item">Hyderabadi Dum Biryani<span class="frieze-dot"></span></span>
+      <span class="frieze-item">Chettinad Chicken<span class="frieze-dot"></span></span>
+      <span class="frieze-item">Karimeen Pollichathu<span class="frieze-dot"></span></span>
+      <span class="frieze-item">Nellore Chepala Pulusu<span class="frieze-dot"></span></span>
+      <span class="frieze-item">Bisi Bele Bath<span class="frieze-dot"></span></span>
+      <span class="frieze-item">Laal Maas<span class="frieze-dot"></span></span>
+      <span class="frieze-item">Gongura Mutton<span class="frieze-dot"></span></span>
+      <span class="frieze-item">Appam &amp; Stew<span class="frieze-dot"></span></span>
+      <span class="frieze-item">Hyderabadi Dum Biryani<span class="frieze-dot"></span></span>
+      <span class="frieze-item">Chettinad Chicken<span class="frieze-dot"></span></span>
+      <span class="frieze-item">Karimeen Pollichathu<span class="frieze-dot"></span></span>
+      <span class="frieze-item">Nellore Chepala Pulusu<span class="frieze-dot"></span></span>
+      <span class="frieze-item">Bisi Bele Bath<span class="frieze-dot"></span></span>
+      <span class="frieze-item">Laal Maas<span class="frieze-dot"></span></span>
+      <span class="frieze-item">Gongura Mutton<span class="frieze-dot"></span></span>
+      <span class="frieze-item">Appam &amp; Stew<span class="frieze-dot"></span></span>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+  <div class="section-label"><span>The Atlas Offers</span></div>
+  <h2 class="section-title">More than a recipe.<br>A living <em>parampara.</em></h2>
+  <div class="pillar-grid">
+    <div class="pillar-card"><div class="pc-icon"><i class="fa-solid fa-map-location-dot"></i></div><div class="pc-title">Culinary Atlas</div><p class="pc-desc">Pin legendary restaurants, street carts, and heritage eateries across every Indian state on a live map.</p><div class="pc-tag">Live Map <i class="fa-solid fa-arrow-right"></i></div></div>
+    <div class="pillar-card"><div class="pc-icon"><i class="fa-solid fa-route"></i></div><div class="pc-title">Yatra Planner</div><p class="pc-desc">Build a cross-country food pilgrimage. Add stops, draw your route across the subcontinent.</p><div class="pc-tag">Plan Route <i class="fa-solid fa-arrow-right"></i></div></div>
+    <div class="pillar-card"><div class="pc-icon"><i class="fa-brands fa-youtube"></i></div><div class="pc-title">Creator Vlogs</div><p class="pc-desc">Every dish is paired with curated video content from India's finest food creators. Watch, then taste.</p><div class="pc-tag">Watch Now <i class="fa-solid fa-arrow-right"></i></div></div>
+    <div class="pillar-card"><div class="pc-icon"><i class="fa-solid fa-pepper-hot"></i></div><div class="pc-title">Spice Intelligence</div><p class="pc-desc">A 5-tier calibrated heat scale for every dish. Temple prasadam to Andhra's legendary fiery curries.</p><div class="pc-tag">5-Tier Scale <i class="fa-solid fa-arrow-right"></i></div></div>
+    <div class="pillar-card"><div class="pc-icon"><i class="fa-solid fa-shuffle"></i></div><div class="pc-title">Surprise Me</div><p class="pc-desc">Let fate choose. One tap reveals a random treasure from any corner of the Indian subcontinent.</p><div class="pc-tag">Try Now <i class="fa-solid fa-arrow-right"></i></div></div>
+    <div class="pillar-card"><div class="pc-icon"><i class="fa-solid fa-scroll"></i></div><div class="pc-title">Dish Lore</div><p class="pc-desc">Every dish carries its ancient story — history, heritage, and the centuries of hands that shaped it.</p><div class="pc-tag">Read Lore <i class="fa-solid fa-arrow-right"></i></div></div>
+  </div>
+</section>
+
+<div class="pillar-divider"><div class="pd-line"></div><div class="pd-center"><div class="pd-diamond"></div><div class="pd-line" style="width:60px;flex:none"></div><div class="pd-diamond"></div></div><div class="pd-line"></div></div>
+
+<!-- SOUTH INDIA -->
+<section class="south-section" id="south">
+  <div class="south-grid">
+    <div>
+      <div class="section-label"><span>The Soul of AYYO</span></div>
+      <h2 class="south-title">South India.<br>The <em>original</em> spice route.</h2>
+      <p class="south-body">Before Mughal courts, before Portuguese ships — Tamil temple cooks, Malabar spice traders, and Andhra chilli farmers wrote the first chapters. AYYO begins here, at the root.</p>
+      <div class="state-tags">
+        <span class="stag hi">Tamil Nadu</span>
+        <span class="stag hi">Kerala</span>
+        <span class="stag hi">Telangana</span>
+        <span class="stag hi">Andhra Pradesh</span>
+        <span class="stag hi">Karnataka</span>
+        <span class="stag">+ 13 More States</span>
+      </div>
+    </div>
+    <div class="dish-grid">
+      <div class="dcard wide"><span class="dc-emoji">🍲</span><div class="dc-name">Hyderabadi Dum Biryani</div><div class="dc-region">Telangana · Nizami Heritage</div><p class="dc-desc">Sealed in dough, slow-cooked over coal. The biryani that became a religion across the subcontinent.</p></div>
+      <div class="dcard"><span class="dc-emoji">🐟</span><div class="dc-name">Karimeen Pollichathu</div><div class="dc-region">Kerala · Backwaters</div><p class="dc-desc">Pearl spot, banana leaf, toddy shop fire.</p></div>
+      <div class="dcard"><span class="dc-emoji">🌶️</span><div class="dc-name">Chettinad Chicken</div><div class="dc-region">Tamil Nadu · Ancient Spice</div><p class="dc-desc">18 roasted spices. No mercy. Pure masala.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-eyebrow">Start Your Journey</div>
+  <h2 class="cta-title"><span class="cl1">Your Yatra</span><span class="cl2">awaits.</span></h2>
+  <p class="cta-body">18 states. Countless dishes. One unforgettable pilgrimage across the subcontinent.</p>
+  <a href="ayoo.html" class="btn-primary" style="display:inline-flex;font-size:1rem;padding:1.2rem 3.2rem"><i class="fa-solid fa-fire"></i> Enter the Atlas</a>
+</section>
+
+<footer>
+  <div class="footer-brand">AYYO</div>
+  <div class="footer-copy">© 2025 AYYO · The Pan-Indian Culinary Atlas</div>
+  <div class="footer-telugu">అయ్యో!</div>
+</footer>
+
+<script>
+// Cursor
+const cur=document.getElementById('cur'),curR=document.getElementById('curR');
+if(!('ontouchstart'in window)&&!navigator.maxTouchPoints){
+  let tx=0,ty=0,cx=0,cy=0;
+  document.addEventListener('mousemove',e=>{tx=e.clientX;ty=e.clientY;cur.style.transform=`translate(${tx}px,${ty}px) translate(-50%,-50%)`;});
+  (function a(){cx+=(tx-cx)*.1;cy+=(ty-cy)*.1;curR.style.transform=`translate(${cx}px,${cy}px) translate(-50%,-50%)`;requestAnimationFrame(a);})();
+}else{cur.style.display='none';curR.style.display='none';document.body.style.cursor='auto';}
+
+// Mobile nav
+function toggleMob(){document.getElementById('ham').classList.toggle('open');document.getElementById('mobNav').classList.toggle('open');document.body.style.overflow=document.getElementById('mobNav').classList.contains('open')?'hidden':'';}
+function closeMob(){document.getElementById('ham').classList.remove('open');document.getElementById('mobNav').classList.remove('open');document.body.style.overflow='';}
+
+// Scroll reveal
+const io=new IntersectionObserver(es=>{es.forEach((e,i)=>{if(e.isIntersecting)setTimeout(()=>e.target.classList.add('revealed'),e.target.dataset.delay||0);});},{threshold:.1});
+document.querySelectorAll('.pillar-card,.dcard').forEach((el,i)=>{el.dataset.delay=(i%3)*110;io.observe(el);});
+</script>
+</body>
+</html>
